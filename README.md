@@ -21,6 +21,7 @@ python3 -c "from duration import parse_clock; print(parse_clock('01:02:03'))"
 - Parse HH:MM:SS clock values with parse_clock(text)
 - Long readable output with format_long(seconds)
 - Countdown to ISO datetimes with remaining_until(target, now)
+- Elapsed percentage with progress_between(start, end, now)
 
 ## Tests
 

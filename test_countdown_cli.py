@@ -160,5 +160,53 @@ class FormatRemainingTests(unittest.TestCase):
         self.assertEqual(format_remaining("2026-11-16T10:00:00", now), "0s")
 
 
+class ProgressBetweenTests(unittest.TestCase):
+    def test_halfway_point(self):
+        from datetime import datetime
+
+        from duration import progress_between
+
+        start = "2026-11-16T10:00:00"
+        end = "2026-11-16T12:00:00"
+        now = datetime(2026, 11, 16, 11, 0, 0)
+        self.assertEqual(progress_between(start, end, now), 50.0)
+
+    def test_before_start(self):
+        from datetime import datetime
+
+        from duration import progress_between
+
+        start = "2026-11-16T10:00:00"
+        end = "2026-11-16T12:00:00"
+        now = datetime(2026, 11, 16, 9, 0, 0)
+        self.assertEqual(progress_between(start, end, now), 0.0)
+
+    def test_after_end(self):
+        from datetime import datetime
+
+        from duration import progress_between
+
+        start = "2026-11-16T10:00:00"
+        end = "2026-11-16T12:00:00"
+        now = datetime(2026, 11, 16, 13, 0, 0)
+        self.assertEqual(progress_between(start, end, now), 100.0)
+
+    def test_end_not_after_start_raises(self):
+        from duration import progress_between
+
+        with self.assertRaises(ValueError):
+            progress_between("2026-11-16T12:00:00", "2026-11-16T12:00:00")
+        with self.assertRaises(ValueError):
+            progress_between("2026-11-16T12:00:00", "2026-11-16T10:00:00")
+
+    def test_invalid_input_raises(self):
+        from duration import progress_between
+
+        with self.assertRaises(ValueError):
+            progress_between("not-a-date", "2026-11-16T12:00:00")
+        with self.assertRaises(ValueError):
+            progress_between("2026-11-16T10:00:00", "not-a-date")
+
+
 if __name__ == "__main__":
     unittest.main()
