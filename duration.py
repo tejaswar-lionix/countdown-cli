@@ -107,3 +107,27 @@ def remaining_until(target, now=None):
 def format_remaining(target, now=None):
     """Return the time left until target as a compact duration string."""
     return format_duration(remaining_until(target, now))
+
+
+def progress_between(start, end, now=None):
+    """Return elapsed progress between two ISO datetimes as a percentage."""
+    start_text = start.strip()
+    try:
+        start_dt = datetime.fromisoformat(start_text)
+    except ValueError:
+        start_dt = datetime.combine(date.fromisoformat(start_text), datetime.min.time())
+    end_text = end.strip()
+    try:
+        end_dt = datetime.fromisoformat(end_text)
+    except ValueError:
+        end_dt = datetime.combine(date.fromisoformat(end_text), datetime.min.time())
+    if end_dt <= start_dt:
+        raise ValueError("end must be after start")
+    now_dt = now or datetime.now()
+    total = (end_dt - start_dt).total_seconds()
+    elapsed = (now_dt - start_dt).total_seconds()
+    if elapsed <= 0:
+        return 0.0
+    if elapsed >= total:
+        return 100.0
+    return round(elapsed / total * 100, 1)
